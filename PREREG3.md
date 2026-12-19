@@ -48,3 +48,11 @@ Also reported, not part of the decision: the signal A(0.5) with OFF and ON; the 
 - Simulation of this exact design with the ibm_kingston noise model (`ibm_twirl_sim.json`): all nulls within 0.3 sigma of 0, both OFF
   and ON; signal A(0.5) = +0.673 +- 0.007 (OFF) and +0.640 +- 0.007 (ON). Verdict on the simulation: INCONCLUSIVE, as expected,
   because the noise model contains no coherent offset.
+
+## Amendment 1 (before any hardware job was submitted)
+
+The first submission attempt was rejected locally by the IBM Sampler: all circuits of one job must use the same number of shots, so
+the OFF circuits (3000 shots) could not share a job with the ON copies (300 shots). Nothing reached the hardware. Change: each OFF
+circuit now runs as 10 identical copies of 300 shots (3000 in total, as before); each job therefore holds 240 circuits of 300 shots,
+in a random order fixed by the same seeds. Settings, shot totals, pooling, quantities and the decision rule are unchanged.
+New `ibm_twirl.py` SHA-256: `8df82f7ea782da14f7a5df8b6c85153fe6524c5afe8dcbeed59d0dbb9612e818`.
