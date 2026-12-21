@@ -24,8 +24,11 @@ Modes:
     sim        noise-model simulation of the classifier (ibm_kingston, twirl+DD), accuracy vs shots, plus resampled real hardware shots
     plan       transpile a dummy list (one entry per class), print PUB/shot counts; reads no hidden file
     check      verify hidden_settings.txt against HIDDEN_SHA256.txt and its format; prints only OK/FAIL and the count of entries
-    submit     (only after the user's OK) check, confirm plan "open" and free seconds, build in file order, submit one job
-    classify   fetch the job, compute A and G, apply the rule, write blind_predictions.json (no labels are read)
+    submit     (only after the user's OK) checks that the PREREG4 commits and HIDDEN_SHA256.txt are on origin/main, runs check,
+               confirms plan "open" and prints the free seconds, builds the circuits in file order, then submits them in an order
+               shuffled with a fresh random seed that is recorded in blind_job.json (with the permutation); one job
+    fetch      download the shots; save raw counts per PUB and per entry to blind_counts.json; print the free seconds (no labels)
+    classify   classify_counts(per-entry counts) -> blind_predictions.json; reads only blind_counts.json, never the hidden file
     unblind    read the hidden file, compare with blind_predictions.json, write blind_result.json
 Never reads or prints the API key."""
 import os, sys, json, math, time, hashlib, re
@@ -33,7 +36,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np
 
 BK = "ibm_kingston"; NTW, SH = 10, 100; Z_A, G_MID, Z_G = 5.0, 0.40, 3.0
-HIDDEN, HASHF, PRED, JOBF = (os.path.join(HERE, f) for f in ("hidden_settings.txt", "HIDDEN_SHA256.txt", "blind_predictions.json", "blind_job.json"))
+HIDDEN, HASHF, PRED, JOBF, COUNTSF = (os.path.join(HERE, f) for f in ("hidden_settings.txt", "HIDDEN_SHA256.txt", "blind_predictions.json", "blind_job.json", "blind_counts.json"))
+REQUIRED_PUSHED = ["5b5df21", "5f55e04", "1892b15"]       # PREREG4, Amendment 1, README (Arnav, Dec 21)
 LABELS = ["anyon+0.5", "anyon-0.5", "boson", "fermion", "magnet"]
 SETTING = {"anyon+0.5": (0.5, 0.0), "anyon-0.5": (-0.5, 0.0), "boson": (0.0, 0.0), "fermion": (1.0, 0.0), "magnet": (0.0, math.pi / 2)}
 CLASS_OF = {"anyon+0.5": "anyon +", "anyon-0.5": "anyon -", "boson": "no statistics signal", "magnet": "no statistics signal", "fermion": "no statistics signal"}
@@ -183,18 +187,37 @@ def plan():
     print(f"per entry {2 * NTW} PUBs x {SH} shots; 12 entries -> {12 * 2 * NTW} PUBs, {12 * 2 * NTW * SH} shots (checked build for {n // 5} PUBs per class)")
 
 # ---------------------------------------------------------------- hardware (only after the user's OK)
+def pushed_guard():
+    """Arnav's conditions: the PREREG4 commits and the commit adding HIDDEN_SHA256.txt are on origin/main, and the pushed hash file
+    equals the local one. Fetches origin first."""
+    import subprocess
+    git = lambda *a: subprocess.run(["git", *a], cwd=HERE, capture_output=True, text=True)
+    if git("fetch", "origin").returncode != 0: sys.exit("STOP: git fetch origin failed")
+    for c in REQUIRED_PUSHED:
+        if git("merge-base", "--is-ancestor", c, "origin/main").returncode != 0: sys.exit(f"STOP: commit {c} is not on origin/main yet")
+    if git("diff", "--quiet", "origin/main", "--", "PREREG4.md", "blind_test.py").returncode != 0:
+        sys.exit("STOP: PREREG4.md or blind_test.py differs from origin/main (Amendment 2 must be pushed, and nothing changed since)")
+    if not git("log", "origin/main", "--format=%h", "--", "HIDDEN_SHA256.txt").stdout.strip(): sys.exit("STOP: HIDDEN_SHA256.txt is not pushed")
+    remote = git("show", "origin/main:HIDDEN_SHA256.txt").stdout
+    if remote.replace("\r", "") != open(HASHF, encoding="utf-8").read().replace("\r", ""): sys.exit("STOP: pushed HIDDEN_SHA256.txt differs from the local file")
+    print("OK: PREREG4 commits and HIDDEN_SHA256.txt are on origin/main")
+
 def submit():
-    labels = check(quiet=True)
+    pushed_guard(); labels = check(quiet=True)
     from qiskit_ibm_runtime import SamplerV2
-    svc, b, rem = backend()
+    import secrets
+    svc, b, rem = backend()                                   # prints the plan and the remaining free seconds (before)
     if rem is None or rem < 100: sys.exit("STOP: fewer than 100 free seconds left")
     if os.path.exists(JOBF): sys.exit("STOP: blind_job.json exists (already submitted)")
-    pubs, meta = [], []
+    pubs, meta = [], []                                       # meta holds only entry index, copy and x/mirror: never a label
     for e, lab in enumerate(labels):
         for r, w, c in pair_circuits(lab, b): pubs.append(c); meta.append(dict(entry=e, copy=r, circ=w))
+    del labels
+    seed = secrets.randbelow(2**32); order = np.random.default_rng(seed).permutation(len(pubs)).tolist()   # shuffled submission order
     sm = SamplerV2(mode=b); sm.options.max_execution_time = 60
-    job = sm.run(pubs, shots=SH); jid = job.job_id(); print(f"submitted {jid}: {len(pubs)} PUBs x {SH} shots", flush=True)
-    json.dump(dict(job_id=jid, backend=BK, hidden_sha256=committed_hash(), meta=meta, submitted=time.strftime("%Y-%m-%d %H:%M:%S")), open(JOBF, "w"), indent=1)
+    job = sm.run([pubs[i] for i in order], shots=SH); jid = job.job_id(); print(f"submitted {jid}: {len(pubs)} PUBs x {SH} shots, shuffle seed {seed}", flush=True)
+    json.dump(dict(job_id=jid, backend=BK, hidden_sha256=committed_hash(), shuffle_seed=seed, order=order,
+                   meta=[meta[i] for i in order], submitted=time.strftime("%Y-%m-%d %H:%M:%S")), open(JOBF, "w"), indent=1)
     for _ in range(180):
         try:
             est = job.usage_estimation.get("quantum_seconds")
@@ -207,29 +230,49 @@ def submit():
     try: print("QPU s:", job.usage())
     except Exception: pass
 
-def classify():
+def fetch():
+    """Download the shots and save the raw counts (per PUB, and summed per entry) to blind_counts.json. Reads no label."""
     from qiskit_ibm_runtime import QiskitRuntimeService
     import ibm_run
     svc = QiskitRuntimeService(); J = json.load(open(JOBF)); job = svc.job(J["job_id"]); res = job.result()
-    V = {}
+    per_pub, V = [], {}
     for n, m in enumerate(J["meta"]):
-        key = (m["entry"], m["circ"]); V[key] = V.get(key, np.zeros(8)) + counts_vec(res[n].data.c.get_counts())
-    rows = []
-    for e in range(12):
-        f = features(V[(e, "x")], V[(e, "m")]); f["prediction"] = rule(f); f["z_A"] = f["A"] / f["A_err"]; f["z_G"] = (f["G"] - G_MID) / f["G_err"]
-        f["secondary"] = subrule(f) if f["prediction"] == "no statistics signal" else None; rows.append(f)
-        print(f"entry {e + 1:2d}: A = {f['A']:+.3f} +- {f['A_err']:.3f} (z = {f['z_A']:+.1f}), G = {f['G']:+.3f} +- {f['G_err']:.3f} -> {f['prediction']}"
-              + (f" / {f['secondary']}" if f["secondary"] else ""))
+        c = res[n].data.c.get_counts(); per_pub.append(dict(position=n, **m, counts=c))
+        key = (m["entry"], m["circ"]); V[key] = V.get(key, np.zeros(8)) + counts_vec(c)
     try: used = job.usage()
     except Exception: used = None
-    json.dump(dict(job_id=J["job_id"], hidden_sha256=J["hidden_sha256"], rule=dict(Z_A=Z_A, G_mid=G_MID, Z_G=Z_G), entries=rows, quantum_seconds=used,
-                   counts={f"{k[0]}{k[1]}": v.tolist() for k, v in V.items()}, written=time.strftime("%Y-%m-%d %H:%M:%S")), open(PRED, "w"), indent=1)
-    print("QPU seconds:", used, "-> commit blind_predictions.json BEFORE running unblind"); ibm_run.check(svc)
+    json.dump(dict(job_id=J["job_id"], hidden_sha256=J["hidden_sha256"], shuffle_seed=J["shuffle_seed"], quantum_seconds=used,
+                   per_entry={str(e): {w: V[(e, w)].astype(int).tolist() for w in ("x", "m")} for e in range(12)}, per_pub=per_pub,
+                   written=time.strftime("%Y-%m-%d %H:%M:%S")), open(COUNTSF, "w"), indent=1)
+    print(f"raw counts saved to blind_counts.json; QPU seconds: {used}"); ibm_run.check(svc)   # remaining free seconds (after)
+
+def classify_counts(per_entry):
+    """THE classifier. Input: {entry index: {'x': 8 counts, 'm': 8 counts}} -- shot counts and entry indices only, no labels.
+    Output: one row per entry with A, G, z values and the predicted class."""
+    rows = []
+    for e in sorted(per_entry, key=int):
+        f = features(np.array(per_entry[e]["x"], float), np.array(per_entry[e]["m"], float)); f["entry"] = int(e)
+        f["prediction"] = rule(f); f["z_A"] = f["A"] / f["A_err"]; f["z_G"] = (f["G"] - G_MID) / f["G_err"]
+        f["secondary"] = subrule(f) if f["prediction"] == "no statistics signal" else None; rows.append(f)
+    return rows
+
+def classify():
+    """Reads only blind_counts.json (never hidden_settings.txt) and calls classify_counts."""
+    C = json.load(open(COUNTSF)); rows = classify_counts(C["per_entry"])
+    for f in rows:
+        print(f"entry {f['entry'] + 1:2d}: A = {f['A']:+.3f} +- {f['A_err']:.3f} (z = {f['z_A']:+.1f}), G = {f['G']:+.3f} +- {f['G_err']:.3f} -> {f['prediction']}"
+              + (f" / {f['secondary']}" if f["secondary"] else ""))
+    json.dump(dict(job_id=C["job_id"], hidden_sha256=C["hidden_sha256"], shuffle_seed=C["shuffle_seed"], rule=dict(Z_A=Z_A, G_mid=G_MID, Z_G=Z_G),
+                   entries=rows, quantum_seconds=C["quantum_seconds"], written=time.strftime("%Y-%m-%d %H:%M:%S")), open(PRED, "w"), indent=1)
+    print("-> commit blind_counts.json and blind_predictions.json, push, and only then run unblind")
 
 def unblind():
     import subprocess
     if subprocess.run(["git", "ls-files", "--error-unmatch", "blind_predictions.json"], cwd=HERE, capture_output=True).returncode != 0:
         sys.exit("STOP: commit blind_predictions.json first")
+    git = lambda *a: subprocess.run(["git", *a], cwd=HERE, capture_output=True, text=True); git("fetch", "origin")
+    if not git("log", "origin/main", "--format=%h", "--", "blind_predictions.json").stdout.strip():
+        sys.exit("STOP: blind_predictions.json is not on origin/main yet (Arnav pushes it before unblinding)")
     labels = check(quiet=True); P = json.load(open(PRED)); rows = []
     for e, (lab, f) in enumerate(zip(labels, P["entries"])):
         rows.append(dict(entry=e + 1, truth=lab, true_class=CLASS_OF[lab], prediction=f["prediction"], correct=f["prediction"] == CLASS_OF[lab],
@@ -246,4 +289,4 @@ def unblind():
           f"{out['secondary_not_graded']['correct']}/{out['secondary_not_graded']['of']}")
 
 if __name__ == "__main__":
-    {"sim": sim, "plan": plan, "check": check, "submit": submit, "classify": classify, "unblind": unblind}[sys.argv[1]]()
+    {"sim": sim, "plan": plan, "check": check, "submit": submit, "fetch": fetch, "classify": classify, "unblind": unblind}[sys.argv[1]]()

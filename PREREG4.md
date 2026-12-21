@@ -157,3 +157,39 @@ why the design keeps twirling + DD and 1,000 shots per circuit. In PREREG3, twir
 
 **Fixed code after this amendment:** `blind_test.py` SHA-256 `5791d272da929da5cb99420ca520c798c5be168b224c2921eed042eccc1b9886`.
 This supersedes the hash above.
+
+## Amendment 2 (Dec 21, before the hidden settings file exists and before any hardware job)
+
+Arnav approved the hardware run on these conditions, and the code was changed to enforce them. Circuits, shots, features,
+decision rule and scoring are unchanged from Amendment 1.
+
+1. **No submission before the pushes.** `submit` first runs `git fetch origin` and stops unless all of these hold:
+   - commits 5b5df21, 5f55e04 and 1892b15 are on origin/main;
+   - `PREREG4.md` and `blind_test.py` are identical to origin/main, so this amendment is pushed and nothing changed since;
+   - `HIDDEN_SHA256.txt` is committed on origin/main and identical to the local file.
+
+   It then runs `check`, which verifies the hidden file's SHA-256 and format and that the hidden file is not tracked by git.
+2. **The classifier never sees a label.**
+   - The classification function is `classify_counts(per_entry)`. Its only input is {entry index: {"x": 8 outcome counts,
+     "m": 8 outcome counts}}.
+   - `classify` reads only `blind_counts.json`. `fetch` reads only the job file and the IBM results. Neither opens
+     `hidden_settings.txt`.
+   - The labels are used in exactly two places. `submit` uses them to build the circuits, then deletes them before
+     submission. `unblind` reads them to compare.
+   - The job file records only entry index, copy number and x/mirror for each circuit.
+3. **Shuffled submission order.** The 240 circuits are built in hidden-file order, then submitted in an order shuffled by
+   `numpy.random.default_rng(seed)`. The seed is drawn fresh at submission (`secrets.randbelow(2**32)`). The seed and the
+   full permutation are recorded in `blind_job.json`, `blind_counts.json` and `blind_predictions.json`.
+4. **Raw counts saved before unblinding.** `fetch` saves every circuit's raw counts, and the summed counts per entry, to
+   `blind_counts.json`.
+5. **Order of steps.**
+   1. `submit` (prints the remaining free seconds).
+   2. `fetch` (prints the remaining free seconds after).
+   3. `classify`.
+   4. Commit `blind_counts.json`, `blind_job.json` and `blind_predictions.json`.
+   5. Arnav pushes that commit.
+   6. Only then `unblind`, which stops unless `blind_predictions.json` is on origin/main.
+6. **Caps.** 100 shots x 10 copies per circuit, 240 circuits, max_execution_time 60 s; the job is cancelled if IBM's estimate
+   exceeds 40 s.
+
+**Fixed code after this amendment:** `blind_test.py` SHA-256 `db6bac3089b3775a2a35bc7933721ecff4bc798ce6419a9e27ed58601a12ffda`. This supersedes the hashes above.
