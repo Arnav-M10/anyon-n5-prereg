@@ -178,8 +178,9 @@ decision rule and scoring are unchanged from Amendment 1.
      submission. `unblind` reads them to compare.
    - The job file records only entry index, copy number and x/mirror for each circuit.
 3. **Shuffled submission order.** The 240 circuits are built in hidden-file order, then submitted in an order shuffled by
-   `numpy.random.default_rng(seed)`. The seed is drawn fresh at submission (`secrets.randbelow(2**32)`). The seed and the
-   full permutation are recorded in `blind_job.json`, `blind_counts.json` and `blind_predictions.json`.
+   `numpy.random.default_rng(seed)`. The seed is drawn fresh at submission (`secrets.randbelow(2**32)`). The seed is recorded in
+   `blind_job.json`, `blind_counts.json` and `blind_predictions.json`. The full permutation is in `blind_job.json`, and every
+   circuit's submitted position is in `blind_counts.json`.
 4. **Raw counts saved before unblinding.** `fetch` saves every circuit's raw counts, and the summed counts per entry, to
    `blind_counts.json`.
 5. **Order of steps.**
