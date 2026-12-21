@@ -1,0 +1,251 @@
+{
+ "note": "simulation only; nothing submitted",
+ "A_cut": 0.36,
+ "G_cut": 0.4,
+ "copies": 10,
+ "exact": {
+  "anyon+0.5": {
+   "A": 0.7252273279869191,
+   "G": 0.48836065023884145,
+   "class_": "anyon+0.5"
+  },
+  "anyon-0.5": {
+   "A": -0.7252273279869191,
+   "G": 0.48836065023884145,
+   "class_": "anyon-0.5"
+  },
+  "boson": {
+   "A": 0.0,
+   "G": 0.828139318939457,
+   "class_": "boson or magnet"
+  },
+  "fermion": {
+   "A": 1.0430812835693349e-16,
+   "G": -0.030788268382764786,
+   "class_": "fermion"
+  },
+  "magnet": {
+   "A": 1.1920928955078089e-16,
+   "G": 0.8281393189394574,
+   "class_": "boson or magnet"
+  }
+ },
+ "noise_model": {
+  "anyon+0.5": {
+   "A": 0.6578997349761158,
+   "G": 0.43704362628712584,
+   "discarded": 0.02338125,
+   "class_": "anyon+0.5",
+   "cz": 31
+  },
+  "anyon-0.5": {
+   "A": -0.6578997349761158,
+   "G": 0.43704362628712584,
+   "discarded": 0.02338125,
+   "class_": "anyon-0.5",
+   "cz": 31
+  },
+  "boson": {
+   "A": 0.0,
+   "G": 0.7533478325241355,
+   "discarded": 0.020634999999999997,
+   "class_": "boson or magnet",
+   "cz": 30
+  },
+  "fermion": {
+   "A": -0.002819776675925108,
+   "G": -0.02537272112052169,
+   "discarded": 0.02474,
+   "class_": "fermion",
+   "cz": 31
+  },
+  "magnet": {
+   "A": -0.0001236814580288768,
+   "G": 0.7537643355329501,
+   "discarded": 0.021988749999999998,
+   "class_": "boson or magnet",
+   "cz": 30
+  }
+ },
+ "hardware_resample": {
+  "50": {
+   "entry_accuracy": 1.0,
+   "per_class": {
+    "anyon+0.5": 1.0,
+    "anyon-0.5": 1.0,
+    "boson": 1.0,
+    "fermion": 1.0,
+    "magnet": 1.0
+   }
+  },
+  "100": {
+   "entry_accuracy": 1.0,
+   "per_class": {
+    "anyon+0.5": 1.0,
+    "anyon-0.5": 1.0,
+    "boson": 1.0,
+    "fermion": 1.0,
+    "magnet": 1.0
+   }
+  },
+  "1000": {
+   "entry_accuracy": 1.0,
+   "per_class": {
+    "anyon+0.5": 1.0,
+    "anyon-0.5": 1.0,
+    "boson": 1.0,
+    "fermion": 1.0,
+    "magnet": 1.0
+   }
+  }
+ },
+ "noise_model_accuracy": {
+  "5": {
+   "entry_accuracy": 0.9999375,
+   "all12_correct": 0.99925,
+   "confusion": {
+    "anyon+0.5": {
+     "anyon+0.5": 9703
+    },
+    "anyon-0.5": {
+     "anyon-0.5": 9559,
+     "fermion": 2
+    },
+    "boson": {
+     "boson or magnet": 9580,
+     "anyon-0.5": 1
+    },
+    "fermion": {
+     "fermion": 9430
+    },
+    "magnet": {
+     "boson or magnet": 9725
+    }
+   }
+  },
+  "10": {
+   "entry_accuracy": 1.0,
+   "all12_correct": 1.0,
+   "confusion": {
+    "anyon+0.5": {
+     "anyon+0.5": 9697
+    },
+    "anyon-0.5": {
+     "anyon-0.5": 9414
+    },
+    "boson": {
+     "boson or magnet": 9732
+    },
+    "fermion": {
+     "fermion": 9540
+    },
+    "magnet": {
+     "boson or magnet": 9617
+    }
+   }
+  },
+  "20": {
+   "entry_accuracy": 1.0,
+   "all12_correct": 1.0,
+   "confusion": {
+    "anyon+0.5": {
+     "anyon+0.5": 9641
+    },
+    "anyon-0.5": {
+     "anyon-0.5": 9523
+    },
+    "boson": {
+     "boson or magnet": 9488
+    },
+    "fermion": {
+     "fermion": 9736
+    },
+    "magnet": {
+     "boson or magnet": 9612
+    }
+   }
+  },
+  "50": {
+   "entry_accuracy": 1.0,
+   "all12_correct": 1.0,
+   "confusion": {
+    "anyon+0.5": {
+     "anyon+0.5": 9599
+    },
+    "anyon-0.5": {
+     "anyon-0.5": 9662
+    },
+    "boson": {
+     "boson or magnet": 9621
+    },
+    "fermion": {
+     "fermion": 9671
+    },
+    "magnet": {
+     "boson or magnet": 9447
+    }
+   }
+  },
+  "100": {
+   "entry_accuracy": 1.0,
+   "all12_correct": 1.0,
+   "confusion": {
+    "anyon+0.5": {
+     "anyon+0.5": 9445
+    },
+    "anyon-0.5": {
+     "anyon-0.5": 9439
+    },
+    "boson": {
+     "boson or magnet": 9691
+    },
+    "fermion": {
+     "fermion": 9681
+    },
+    "magnet": {
+     "boson or magnet": 9744
+    }
+   }
+  }
+ },
+ "hardware_features_full_shots": {
+  "anyon+0.5": {
+   "A": 0.6476486122779639,
+   "A_err": 0.008153508075914763,
+   "G": 0.4479794740218089,
+   "G_err": 0.009727579731369364,
+   "discarded": 0.025625
+  },
+  "anyon-0.5": {
+   "A": -0.6476486122779639,
+   "A_err": 0.008153508075914763,
+   "G": 0.4479794740218089,
+   "G_err": 0.009727579731369364,
+   "discarded": 0.025625
+  },
+  "boson": {
+   "A": 0.0,
+   "A_err": 0.0102872149998897,
+   "G": 0.7636783971230413,
+   "G_err": 0.005564641633424377,
+   "discarded": 0.02675
+  },
+  "fermion": {
+   "A": 0.014517876189844821,
+   "A_err": 0.009924470718575691,
+   "G": -0.010653317930945963,
+   "G_err": 0.009925710214820433,
+   "discarded": 0.026125
+  },
+  "magnet": {
+   "A": 0.01646743302808415,
+   "A_err": 0.010179386033418893,
+   "G": 0.7462667517549457,
+   "G_err": 0.005712999146081653,
+   "discarded": 0.020625
+  }
+ },
+ "qpu_estimate": "PREREG3 jobs: 240 PUBs x 300 shots of the same twirled+DD circuits used 22 QPU s each (2 jobs). This job: 240 PUBs x 100 shots -> between ~8 s (if time scales with shots) and 22 s (if per-PUB overhead dominates). Cap: max_execution_time 60 s.",
+ "free_seconds_at_sim": 470,
+ "seconds": 354.8
+}
