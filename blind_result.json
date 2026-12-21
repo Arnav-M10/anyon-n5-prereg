@@ -1,0 +1,132 @@
+{
+ "correct": 12,
+ "of": 12,
+ "verdict": "PASS",
+ "magnets_called_anyon": [],
+ "rows": [
+  {
+   "entry": 1,
+   "truth": "fermion",
+   "true_class": "no statistics signal",
+   "prediction": "no statistics signal",
+   "correct": true,
+   "secondary": "fermion",
+   "secondary_truth": "fermion",
+   "secondary_correct": true
+  },
+  {
+   "entry": 2,
+   "truth": "boson",
+   "true_class": "no statistics signal",
+   "prediction": "no statistics signal",
+   "correct": true,
+   "secondary": "boson or flux",
+   "secondary_truth": "boson or flux",
+   "secondary_correct": true
+  },
+  {
+   "entry": 3,
+   "truth": "fermion",
+   "true_class": "no statistics signal",
+   "prediction": "no statistics signal",
+   "correct": true,
+   "secondary": "fermion",
+   "secondary_truth": "fermion",
+   "secondary_correct": true
+  },
+  {
+   "entry": 4,
+   "truth": "anyon-0.5",
+   "true_class": "anyon -",
+   "prediction": "anyon -",
+   "correct": true,
+   "secondary": null,
+   "secondary_truth": null,
+   "secondary_correct": null
+  },
+  {
+   "entry": 5,
+   "truth": "anyon+0.5",
+   "true_class": "anyon +",
+   "prediction": "anyon +",
+   "correct": true,
+   "secondary": null,
+   "secondary_truth": null,
+   "secondary_correct": null
+  },
+  {
+   "entry": 6,
+   "truth": "magnet",
+   "true_class": "no statistics signal",
+   "prediction": "no statistics signal",
+   "correct": true,
+   "secondary": "boson or flux",
+   "secondary_truth": "boson or flux",
+   "secondary_correct": true
+  },
+  {
+   "entry": 7,
+   "truth": "anyon-0.5",
+   "true_class": "anyon -",
+   "prediction": "anyon -",
+   "correct": true,
+   "secondary": null,
+   "secondary_truth": null,
+   "secondary_correct": null
+  },
+  {
+   "entry": 8,
+   "truth": "anyon+0.5",
+   "true_class": "anyon +",
+   "prediction": "anyon +",
+   "correct": true,
+   "secondary": null,
+   "secondary_truth": null,
+   "secondary_correct": null
+  },
+  {
+   "entry": 9,
+   "truth": "magnet",
+   "true_class": "no statistics signal",
+   "prediction": "no statistics signal",
+   "correct": true,
+   "secondary": "boson or flux",
+   "secondary_truth": "boson or flux",
+   "secondary_correct": true
+  },
+  {
+   "entry": 10,
+   "truth": "anyon-0.5",
+   "true_class": "anyon -",
+   "prediction": "anyon -",
+   "correct": true,
+   "secondary": null,
+   "secondary_truth": null,
+   "secondary_correct": null
+  },
+  {
+   "entry": 11,
+   "truth": "anyon-0.5",
+   "true_class": "anyon -",
+   "prediction": "anyon -",
+   "correct": true,
+   "secondary": null,
+   "secondary_truth": null,
+   "secondary_correct": null
+  },
+  {
+   "entry": 12,
+   "truth": "fermion",
+   "true_class": "no statistics signal",
+   "prediction": "no statistics signal",
+   "correct": true,
+   "secondary": "fermion",
+   "secondary_truth": "fermion",
+   "secondary_correct": true
+  }
+ ],
+ "secondary_not_graded": {
+  "correct": 6,
+  "of": 6
+ }
+}

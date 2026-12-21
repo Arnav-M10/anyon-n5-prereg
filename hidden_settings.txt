@@ -1,0 +1,13 @@
+salt: drand-mainnet-round-6748467-81ec46781aca3ebc318baf78a60dbfaa315c85858df5f6048018e7225acf46e6
+fermion
+boson
+fermion
+anyon-0.5
+anyon+0.5
+magnet
+anyon-0.5
+anyon+0.5
+magnet
+anyon-0.5
+anyon-0.5
+fermion
