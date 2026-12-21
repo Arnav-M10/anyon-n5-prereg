@@ -14,12 +14,13 @@ order, and every result is reported as it came out, failures included.
 | `PREREG2.md` | Rule for the second N = 5 network (fermiondet), with a failed first attempt disclosed |
 | `PREREG3.md` | Rule for the IBM hardware test: does Pauli twirling + dynamical decoupling remove an error offset? |
 | `FLAG_RULE.md` | A threshold for the networks' self-checks, defined **after** PREREG/PREREG2 but before the answer existed |
-| `PREREG4.md` | Rule for a blind classification test on IBM hardware (in progress) |
+| `PREREG4.md` | Rule for a blind classification test on IBM hardware. Outcome: PASS, 12/12 |
 | `N5_GRADE.md`, `n5_grade.json` | The N = 5 reference calculation and the official grades |
 | `N5_REFERENCE_LOG.md` | Log of every decision made while computing the N = 5 reference |
 | `PROGRESS_REPORT.md` | Running lab notebook |
 | `*.json` | The network evaluations that were committed together with each rule |
 | `blind_test.py`, `blind_sim.json` | Fixed code and simulation for PREREG4 |
+| `blind_job.json`, `blind_counts.json`, `blind_predictions.json`, `blind_result.json`, `hidden_settings.txt`, `HIDDEN_SHA256.txt` | The PREREG4 run: job, raw counts, predictions (committed before unblinding), result, hidden list and its hash |
 
 Code that is not in the repository is pinned by its SHA-256 inside the pre-registration that uses it.
 
@@ -93,9 +94,9 @@ significant null moves by at least 2σ.
 The anyon signal stayed at A = 0.64 against a theory value of 0.73. One amendment, equal shots per circuit (an IBM requirement),
 was made before anything ran.
 
-### PREREG4: blind classification on IBM hardware. Status: **pre-registered, not yet run**
+### PREREG4: blind classification on IBM hardware. Outcome: **PASS (12/12)**
 
-**Question.** Someone else writes a hidden list of 12 settings: anyon α = +0.5, anyon α = −0.5, boson, fermion, or a fake
+**Question.** A hidden list holds 12 settings: anyon α = +0.5, anyon α = −0.5, boson, fermion, or a fake
 magnet (a magnetic phase on every wire). Using only the measured shots, can the chirality signal A sort them into "anyon +",
 "anyon −" or "no statistics signal"?
 
@@ -105,12 +106,29 @@ the fake magnet all give A = 0 exactly, and they count as one class.
 **Rule.** PASS if all 12 entries are classified correctly, with threshold |A/σ| ≥ 5. A boson/fermion split is reported but not
 graded.
 
-**Blinding.** Only a salted SHA-256 of the hidden list is committed, and the predictions are committed before the list is opened.
+**Blinding.** No helper was available, so the list came from a public randomness beacon (Amendment 3):
+- The source was drand mainnet (League of Entropy), round 6748467.
+- The round number was fixed and pushed before that round existed.
+- The list is the 5 settings once each, plus 7 drawn at random, then shuffled.
+- Anyone can re-derive it from the round number with `python blind_test.py verify_beacon`.
 
-**Simulation.** 100% accuracy in the noise model. The job needs about 8–22 s of QPU time.
+Further safeguards (Amendment 2):
+- The classifier saw only shot counts and entry numbers.
+- Circuits were submitted in a shuffled order.
+- Raw counts and predictions were committed and pushed before unblinding.
+
+**Simulation.** 100% accuracy in the noise model.
+
+**Result.** IBM job `dckopgss3rfc73bcjvkg` on ibm_kingston: 240 circuits × 100 shots, 9 s of QPU time.
+- **All 12 entries correct:** 6 anyons, 3 fermions, 1 boson, 2 fake magnets.
+- The anyons came out at about ±41σ, and every null was within 1.6σ of zero.
+- **No fake magnet was mistaken for an anyon.**
+- Guessing 1 of 3 classes at random would get all 12 right with probability (1/3)^12, about 1 in 530,000.
+- The ungraded boson/fermion split was also 6/6.
 
 ## Plain-language summary
 
-The hardware tests worked, and the pre-registered error check caught a real error source, which the fix then removed. The neural
+The hardware tests worked. The pre-registered error check caught a real error source, which the fix then removed. In a blind test on
+IBM hardware, all 12 settings were classified correctly; the settings came from a public random beacon after the rules were locked. The neural
 networks were within 0.23% of the references for 3 and 4 particles, but at 5 particles both missed the 0.3% bar they had committed
 to beforehand. That is reported as a failure, not explained away.

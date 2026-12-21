@@ -495,3 +495,42 @@ I'm not running this; this is what that session has told me.
 - fermiondet2 N=5 (PREREG2): FAIL. Errors: +0.314% (alpha 0, fail), +0.696% (0.25, fail), +0.457% (0.5, fail), +0.445% (0.75, fail); alpha = 1 (not part of the rule) −0.112%.
 - Safety rule: no evaluated E is more than 3 sigma below any reference (the lowest is fermiondet2 at alpha = 1: −0.4 sigma).
 - Flag analysis (post-hoc, per FLAG_RULE.md): old network flagged at alpha = 0 and 1 and both failed; alpha = 0.75 failed without a flag. fermiondet2 flagged at alpha = 0 (failed); its 3 mid-alpha failures could not be flagged by end slopes.
+
+## Dec 21, afternoon: next phase (no new physics, no PINN training)
+
+- **PREREG4** (blind hardware classification): committed 5b5df21, then Amendment 1 (3 classes, |A/sigma| >= 5) committed 5f55e04,
+  both before the hidden file exists. Simulation: 100% accuracy; QPU estimate 8-22 s. No hardware job until Arnav's OK.
+- **Poster figures (a)-(f):** in poster_figs/, PNG and SVG; sources in poster_figs/SOURCES.md. Figure (a) uses the Mac atlas.
+  The PC regeneration agrees within 1.2 sigma.
+- **Post-hoc 10x re-evaluation of both N=5 networks:** running on the GPU (posthoc_reeval_n5.py). It writes
+  n5_reeval_10x.json and POSTHOC_N5_REEVAL.md, and is labelled post-hoc: it does not change the official verdicts.
+- **README.md:** committed 1892b15. Nothing has been pushed.
+
+## Dec 21, 13:04 CST: PREREG4 Amendment 3 pushed; beacon round confirmed
+
+- GitHub recorded the push of f65857e at 2026-12-21 19:03:23 UTC (13:03:23 CST), before the 14:00:30 CST deadline.
+- **Wording slip in Amendment 3.** It calls round 6748467 "the first round at least 30 minutes after the push". For a push at
+  19:03:23 UTC, the first such round is actually 6748353 (19:33:30 UTC).
+- **Decision.** Arnav said to proceed with round 6748467, the exact round number stated in the amendment, which was fixed before the
+  push. The decision was recorded at 19:04 UTC, before either round was published, so it was made without knowing either value.
+
+## Dec 21, 14:35 CST: blind hardware run done, classified, not unblinded
+
+- drand round 6748467: hidden file derived (SHA-256 a0b56335...), and verify_beacon and check both pass.
+- IBM job dckopgss3rfc73bcjvkg on ibm_kingston: 240 PUBs x 100 shots, shuffle seed 517654725, 9 QPU s. Free seconds
+  were 470 before and 461 after.
+- Predictions:
+  - anyon +: entries 5 and 8;
+  - anyon -: entries 4, 7, 10 and 11;
+  - no statistics signal: entries 1, 2, 3, 6, 9 and 12. The secondary G split puts 1, 3 and 12 as fermion and 2, 6 and 9 as boson or flux.
+- Committed as 57f1197. Waiting for Arnav's push before unblinding.
+
+## Dec 21: PREREG4 blind test unblinded: PASS
+
+The blind test classified all 12 entries correctly, so PREREG4 is a PASS.
+
+- Push guard: the predictions (57f1197) were on GitHub before unblinding.
+- unblind re-derived the hidden file from drand round 6748467, and it matched.
+- Contents: 3 fermions, 1 boson, 2 magnets, 2 anyon +0.5 and 4 anyon -0.5.
+- No magnet was called an anyon.
+- Secondary G split (not graded): 6/6 correct.
