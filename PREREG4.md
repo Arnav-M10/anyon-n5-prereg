@@ -194,3 +194,59 @@ decision rule and scoring are unchanged from Amendment 1.
    exceeds 40 s.
 
 **Fixed code after this amendment:** `blind_test.py` SHA-256 `db6bac3089b3775a2a35bc7933721ecff4bc798ce6419a9e27ed58601a12ffda`. This supersedes the hashes above.
+
+## Amendment 3 (Dec 21, before any hidden settings exist and before any hardware job): public randomness beacon
+
+No human helper is available. This amendment replaces the hidden file from Amendment 2 (written by a helper, hash committed by
+them) with labels drawn from a public randomness beacon. Everything else is unchanged: circuits, shots, features, decision rule,
+scoring, the label-free classifier, the shuffled order, raw counts saved first, and unblinding only after Arnav pushes the
+predictions.
+
+**Beacon.**
+- drand mainnet, run by the League of Entropy; chain "default", hash
+  `8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce`.
+- Rounds come every 30 s. Round r is published at UTC time 1595431050 + 30 (r - 1).
+
+**Round: 6748467**, published 2026-12-21 20:30:30 UTC (14:30:30 CST).
+- This is the first round at least 30 minutes after the push of this amendment, **provided the push happens by 20:00:30 UTC
+  (14:00:30 CST)**. GitHub's record of the push shows its time.
+- If the push is later, this round is void: nothing is derived from it, and a new amendment with a new round is written.
+- When this amendment was written (19:01 UTC), the latest published round was 6748287.
+
+**Deterministic derivation** (`labels_from_randomness` in `blind_test.py`). It uses only the round's published
+`randomness` (32 bytes, hex):
+
+1. **Byte stream:** SHA-256(`b"PREREG4-A3|"` + randomness bytes + i as 4-byte big-endian), for i = 0, 1, 2, ..., concatenated.
+   Read it as 4-byte big-endian unsigned integers u.
+2. **uniform(n):** take the next u. If u >= floor(2^32 / n) x n, reject it and take another; otherwise return u mod n.
+3. **The 12 labels:** the 5 labels once each, in the order `anyon+0.5, anyon-0.5, boson, fermion, magnet`. Then 7 more, each
+   the label at position uniform(5) in that list.
+4. **Shuffle (Fisher–Yates):** for i = 11 down to 1, set j = uniform(i + 1) and swap positions i and j. The result, in order,
+   is entries 1-12.
+5. **`hidden_settings.txt`:** the line `salt: drand-mainnet-round-6748467-<randomness>`, then the 12 labels, one per line.
+   Encoding UTF-8, LF line endings, with a final newline. `HIDDEN_SHA256.txt` holds its SHA-256.
+
+**Checks.**
+- The randomness is fetched from at least two independent relays: api.drand.sh, drand.cloudflare.com and api2.drand.sh.
+- The relays must agree, and the randomness must equal SHA-256(signature), drand's definition. The BLS signature can also be
+  verified against the published group key with any drand client.
+- `check` and `unblind` re-derive the file from the round and stop if it differs.
+- **Anyone can re-derive the labels from the round number alone,** with `python blind_test.py verify_beacon` or by repeating
+  steps 1-5 by hand.
+
+**What this changes about blinding.** With a helper, the labels were secret until unblinding. With a beacon, they become public
+at 20:30:30 UTC: anyone could compute them, including the operator. The blinding therefore rests on three things:
+- `derive`, `check`, `submit`, `fetch` and `classify` never print or store a label anywhere except `hidden_settings.txt`,
+  and nobody opens that file or computes the labels by another route before unblinding;
+- the classifier receives only counts and entry indices (Amendment 2), so it cannot use the labels even if they are known;
+- the predictions are committed and pushed before `unblind`.
+
+The gain is that the selection itself is publicly verifiable and was fixed before anyone could know it.
+
+**Push guard.** The requirement that `HIDDEN_SHA256.txt` be pushed before submission is replaced by two conditions:
+- `PREREG4.md` and `blind_test.py` on origin/main must equal the local files, so this amendment is pushed;
+- the beacon round must be published.
+
+`HIDDEN_SHA256.txt` is committed together with the predictions. `hidden_settings.txt` stays untracked until unblinding.
+
+**Fixed code after this amendment:** `blind_test.py` SHA-256 `45d65dc413ec231d87a1208fe597f4b945d16eb21fa02a73cf63f02d7bd9c5c7`. This supersedes the hashes above.

@@ -38,6 +38,11 @@ import numpy as np
 BK = "ibm_kingston"; NTW, SH = 10, 100; Z_A, G_MID, Z_G = 5.0, 0.40, 3.0
 HIDDEN, HASHF, PRED, JOBF, COUNTSF = (os.path.join(HERE, f) for f in ("hidden_settings.txt", "HIDDEN_SHA256.txt", "blind_predictions.json", "blind_job.json", "blind_counts.json"))
 REQUIRED_PUSHED = ["5b5df21", "5f55e04", "1892b15"]       # PREREG4, Amendment 1, README (Arnav, Dec 21)
+# Amendment 3: hidden labels from the drand mainnet beacon (League of Entropy, chain "default", 30 s rounds), no human helper
+BEACON_ROUND = 6748467                                      # published 2026-12-21 20:30:30 UTC
+BEACON_CHAIN = "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce"
+BEACON_GENESIS, BEACON_PERIOD = 1595431050, 30
+RELAYS = ["https://api.drand.sh", "https://drand.cloudflare.com", "https://api2.drand.sh"]
 LABELS = ["anyon+0.5", "anyon-0.5", "boson", "fermion", "magnet"]
 SETTING = {"anyon+0.5": (0.5, 0.0), "anyon-0.5": (-0.5, 0.0), "boson": (0.0, 0.0), "fermion": (1.0, 0.0), "magnet": (0.0, math.pi / 2)}
 CLASS_OF = {"anyon+0.5": "anyon +", "anyon-0.5": "anyon -", "boson": "no statistics signal", "magnet": "no statistics signal", "fermion": "no statistics signal"}
@@ -56,16 +61,74 @@ def read_hidden(path=HIDDEN):
 def committed_hash():
     m = re.search(r"\b[0-9a-fA-F]{64}\b", open(HASHF, encoding="utf-8").read()); return m.group(0).lower() if m else None
 
+def round_time(r): return BEACON_GENESIS + (r - 1) * BEACON_PERIOD
+
+def fetch_beacon(r=BEACON_ROUND):
+    """Randomness of round r from at least two independent relays; they must agree, the chain hash must be the mainnet one,
+    and randomness must equal SHA-256(signature) (drand's definition). Returns the randomness hex. Prints nothing."""
+    import urllib.request
+    got = []
+    for u in RELAYS:
+        try:
+            info = json.loads(urllib.request.urlopen(f"{u}/{BEACON_CHAIN}/info", timeout=20).read())
+            d = json.loads(urllib.request.urlopen(f"{u}/{BEACON_CHAIN}/public/{r}", timeout=20).read())
+            if info["hash"] == BEACON_CHAIN and int(d["round"]) == r: got.append((d["randomness"], d["signature"]))
+        except Exception: pass
+    if len(got) < 2: sys.exit(f"STOP: round {r} not available from two relays (published {time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(round_time(r)))} UTC)")
+    if len(set(got)) != 1: sys.exit("STOP: relays disagree on the beacon value")
+    rnd, sig = got[0]
+    if hashlib.sha256(bytes.fromhex(sig)).hexdigest() != rnd: sys.exit("STOP: randomness != SHA-256(signature)")
+    return rnd
+
+def labels_from_randomness(rnd_hex):
+    """PREREG4 Amendment 3, exactly: byte stream = SHA-256(b'PREREG4-A3|' + randomness bytes + i as 4-byte big-endian), i = 0, 1, ...;
+    read 4-byte big-endian unsigned integers u; uniform(n): take the next u, reject if u >= (2**32 // n) * n, else return u % n.
+    labels = the 5 labels once each, in the order of LABELS, then 7 x LABELS[uniform(5)]; then Fisher-Yates: for i = 11 .. 1,
+    j = uniform(i + 1), swap positions i and j."""
+    seed = bytes.fromhex(rnd_hex); buf = b""; state = {"i": 0, "buf": b""}
+    def u32():
+        while len(state["buf"]) < 4:
+            state["buf"] += hashlib.sha256(b"PREREG4-A3|" + seed + state["i"].to_bytes(4, "big")).digest(); state["i"] += 1
+        v = int.from_bytes(state["buf"][:4], "big"); state["buf"] = state["buf"][4:]; return v
+    def uniform(n):
+        lim = (2**32 // n) * n
+        while True:
+            v = u32()
+            if v < lim: return v % n
+    labels = list(LABELS) + [LABELS[uniform(5)] for _ in range(7)]
+    for i in range(11, 0, -1):
+        j = uniform(i + 1); labels[i], labels[j] = labels[j], labels[i]
+    return labels
+
+def hidden_bytes(rnd_hex, r=BEACON_ROUND):
+    return (f"salt: drand-mainnet-round-{r}-{rnd_hex}\n" + "\n".join(labels_from_randomness(rnd_hex)) + "\n").encode("utf-8")
+
+def derive():
+    """Write hidden_settings.txt and HIDDEN_SHA256.txt from the beacon round. Prints only the file hash, never a label."""
+    data = hidden_bytes(fetch_beacon())
+    if os.path.exists(HIDDEN) and open(HIDDEN, "rb").read() != data: sys.exit("STOP: an existing hidden_settings.txt differs from the beacon derivation")
+    open(HIDDEN, "wb").write(data); h = hashlib.sha256(data).hexdigest(); open(HASHF, "w", encoding="utf-8", newline="\n").write(h + "\n")
+    print(f"hidden_settings.txt written from drand round {BEACON_ROUND}; SHA-256 {h} (labels not shown)")
+
+def verify_beacon():
+    """Anyone: re-derive the file from the round number alone and compare with hidden_settings.txt and HIDDEN_SHA256.txt."""
+    data = hidden_bytes(fetch_beacon()); h = hashlib.sha256(data).hexdigest()
+    ok_file = os.path.exists(HIDDEN) and open(HIDDEN, "rb").read() == data; ok_hash = os.path.exists(HASHF) and committed_hash() == h
+    print(f"re-derived from round {BEACON_ROUND}: SHA-256 {h}; hidden_settings.txt {'matches' if ok_file else 'DOES NOT match'};"
+          f" HIDDEN_SHA256.txt {'matches' if ok_hash else 'DOES NOT match'}")
+    return ok_file and ok_hash
+
 def check(quiet=False):
     if not os.path.exists(HIDDEN): sys.exit("FAIL: hidden_settings.txt not found")
     if not os.path.exists(HASHF): sys.exit("FAIL: HIDDEN_SHA256.txt not found")
     try: labels, h = read_hidden()
     except ValueError as e: sys.exit(f"FAIL: hidden file format: {e}")
     if h != committed_hash(): sys.exit("FAIL: SHA-256 of hidden_settings.txt does not match HIDDEN_SHA256.txt")
+    if open(HIDDEN, "rb").read() != hidden_bytes(fetch_beacon()): sys.exit(f"FAIL: hidden_settings.txt is not the derivation from drand round {BEACON_ROUND}")
     import subprocess
     tracked = subprocess.run(["git", "ls-files", "--error-unmatch", "hidden_settings.txt"], cwd=HERE, capture_output=True).returncode == 0
     if tracked: sys.exit("FAIL: hidden_settings.txt is tracked by git; it must not be committed before unblinding")
-    if not quiet: print(f"OK: hidden file matches the committed SHA-256; {len(labels)} entries (labels not shown)")
+    if not quiet: print(f"OK: hidden file = derivation from drand round {BEACON_ROUND}, matches HIDDEN_SHA256.txt; {len(labels)} entries (labels not shown)")
     return labels
 
 # ---------------------------------------------------------------- circuits
@@ -197,10 +260,8 @@ def pushed_guard():
         if git("merge-base", "--is-ancestor", c, "origin/main").returncode != 0: sys.exit(f"STOP: commit {c} is not on origin/main yet")
     if git("diff", "--quiet", "origin/main", "--", "PREREG4.md", "blind_test.py").returncode != 0:
         sys.exit("STOP: PREREG4.md or blind_test.py differs from origin/main (Amendment 2 must be pushed, and nothing changed since)")
-    if not git("log", "origin/main", "--format=%h", "--", "HIDDEN_SHA256.txt").stdout.strip(): sys.exit("STOP: HIDDEN_SHA256.txt is not pushed")
-    remote = git("show", "origin/main:HIDDEN_SHA256.txt").stdout
-    if remote.replace("\r", "") != open(HASHF, encoding="utf-8").read().replace("\r", ""): sys.exit("STOP: pushed HIDDEN_SHA256.txt differs from the local file")
-    print("OK: PREREG4 commits and HIDDEN_SHA256.txt are on origin/main")
+    if time.time() < round_time(BEACON_ROUND): sys.exit("STOP: the beacon round has not been published yet")
+    print("OK: PREREG4 (with Amendment 3) and blind_test.py are on origin/main, unchanged; beacon round is published")
 
 def submit():
     pushed_guard(); labels = check(quiet=True)
@@ -289,4 +350,4 @@ def unblind():
           f"{out['secondary_not_graded']['correct']}/{out['secondary_not_graded']['of']}")
 
 if __name__ == "__main__":
-    {"sim": sim, "plan": plan, "check": check, "submit": submit, "fetch": fetch, "classify": classify, "unblind": unblind}[sys.argv[1]]()
+    {"sim": sim, "plan": plan, "check": check, "derive": derive, "verify_beacon": verify_beacon, "submit": submit, "fetch": fetch, "classify": classify, "unblind": unblind}[sys.argv[1]]()
