@@ -15,7 +15,11 @@ Features per entry (counts of the 10 copies summed; outcomes 6 and 7 discarded):
     G = P(c1) + P(c2) - P(c3) - P(c4)  over x and x' together. Sites: 0 = junction, 1 = third arm, 2 = arm 1, 3 = arm 2; configurations
                                        c0..c5 = (0,1),(0,2),(0,3),(1,2),(1,3),(2,3), so c1/c2 = junction + arm 1/2 and c3/c4 = third arm + arm 1/2.
                                        G is unchanged by the mirror (it swaps arms 1 and 2: c1<->c2, c3<->c4).
-Decision rule (PREREG4.md):  A >= +0.36 -> anyon+0.5;  A <= -0.36 -> anyon-0.5;  else G >= 0.40 -> "boson or magnet";  else -> fermion.
+Decision rule (PREREG4.md, Amendment 1; thresholds in units of the measured sigma):
+    primary (graded):  z_A = A / sigma_A.  z_A >= +5 -> "anyon +";  z_A <= -5 -> "anyon -";  otherwise -> "no statistics signal".
+    secondary (reported, not graded), only for "no statistics signal":  z_G = (G - 0.40) / sigma_G.
+                       z_G >= +3 -> "boson or flux";  z_G <= -3 -> "fermion";  otherwise "undetermined".
+    (Raw Dn(t*) cannot do this split: it is exactly 0 for bosons, fermions and flux alike; G can.)
 Modes:
     sim        noise-model simulation of the classifier (ibm_kingston, twirl+DD), accuracy vs shots, plus resampled real hardware shots
     plan       transpile a dummy list (one entry per class), print PUB/shot counts; reads no hidden file
@@ -28,11 +32,12 @@ import os, sys, json, math, time, hashlib, re
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np
 
-BK = "ibm_kingston"; NTW, SH = 10, 100; A_CUT, G_CUT = 0.36, 0.40
+BK = "ibm_kingston"; NTW, SH = 10, 100; Z_A, G_MID, Z_G = 5.0, 0.40, 3.0
 HIDDEN, HASHF, PRED, JOBF = (os.path.join(HERE, f) for f in ("hidden_settings.txt", "HIDDEN_SHA256.txt", "blind_predictions.json", "blind_job.json"))
 LABELS = ["anyon+0.5", "anyon-0.5", "boson", "fermion", "magnet"]
 SETTING = {"anyon+0.5": (0.5, 0.0), "anyon-0.5": (-0.5, 0.0), "boson": (0.0, 0.0), "fermion": (1.0, 0.0), "magnet": (0.0, math.pi / 2)}
-CLASS_OF = {"anyon+0.5": "anyon+0.5", "anyon-0.5": "anyon-0.5", "boson": "boson or magnet", "magnet": "boson or magnet", "fermion": "fermion"}
+CLASS_OF = {"anyon+0.5": "anyon +", "anyon-0.5": "anyon -", "boson": "no statistics signal", "magnet": "no statistics signal", "fermion": "no statistics signal"}
+SUB_OF = {"boson": "boson or flux", "magnet": "boson or flux", "fermion": "fermion"}
 
 # ---------------------------------------------------------------- hidden file
 def read_hidden(path=HIDDEN):
@@ -100,43 +105,49 @@ def features(vx, vm):
     return dict(A=A, A_err=sA, G=G, G_err=sG, discarded=float((vx[6:].sum() + vm[6:].sum()) / (vx.sum() + vm.sum())))
 
 def rule(f):
-    if f["A"] >= A_CUT: return "anyon+0.5"
-    if f["A"] <= -A_CUT: return "anyon-0.5"
-    return "boson or magnet" if f["G"] >= G_CUT else "fermion"
+    z = f["A"] / f["A_err"]
+    return "anyon +" if z >= Z_A else ("anyon -" if z <= -Z_A else "no statistics signal")
+
+def subrule(f):
+    z = (f["G"] - G_MID) / f["G_err"]
+    return "boson or flux" if z >= Z_G else ("fermion" if z <= -Z_G else "undetermined")
 
 # ---------------------------------------------------------------- simulation
 def sim():
     from qiskit_aer import AerSimulator
     import ibm_more as M, scipy.linalg as sl
     t0 = time.time(); svc, b, rem = backend(); simr = AerSimulator.from_backend(b, seed_simulator=41)
-    out = dict(note="simulation only; nothing submitted", A_cut=A_CUT, G_cut=G_CUT, copies=NTW, exact={}, noise_model={}, hardware_resample={})
+    out = dict(note="simulation only; nothing submitted", Z_A=Z_A, G_mid=G_MID, Z_G=Z_G, copies=NTW, exact={}, noise_model={}, hardware_resample={})
     # exact features
     for lab in LABELS:
         a, phi = SETTING[lab]
         p = {w: np.abs(sl.expm(-1j * M.H(s * a, M.EC, s * phi) * M.TSTAR) @ M.S["psi0"])**2 for w, s in (("x", 1), ("m", -1))}
-        f = features(np.append(p["x"], [0, 0]) * 1e9, np.append(p["m"], [0, 0]) * 1e9); out["exact"][lab] = dict(A=f["A"], G=f["G"], class_=rule(f))
+        f = features(np.append(p["x"], [0, 0]) * 1e9, np.append(p["m"], [0, 0]) * 1e9); out["exact"][lab] = dict(A=f["A"], G=f["G"], Dn_x=float(p["x"] @ DN))
     # noise model: outcome distribution of every twirled copy (40,000 shots each), then multinomial resampling
     dist = {}
     for lab in LABELS:
         cs = pair_circuits(lab, b); P = {}
         for r, w, c in cs: P[(r, w)] = counts_vec(simr.run(c, shots=40000).result().get_counts()) / 40000
         dist[lab] = P; vx = sum(P[(r, "x")] for r in range(NTW)) * 4000; vm = sum(P[(r, "m")] for r in range(NTW)) * 4000
-        f = features(vx, vm); out["noise_model"][lab] = dict(A=f["A"], G=f["G"], discarded=f["discarded"], class_=rule(f),
-                                                            cz=int(cs[0][2].count_ops().get("cz", 0)))
+        f = features(vx, vm); out["noise_model"][lab] = dict(A=f["A"], G=f["G"], discarded=f["discarded"], cz=int(cs[0][2].count_ops().get("cz", 0)))
         print(f"{lab:10s} exact A {out['exact'][lab]['A']:+.3f} G {out['exact'][lab]['G']:+.3f} | noise model A {f['A']:+.3f} G {f['G']:+.3f}"
-              f" discarded {f['discarded']:.1%} -> {rule(f)}", flush=True)
+              f" discarded {f['discarded']:.1%}", flush=True)
     rng = np.random.default_rng(2026); acc = {}
     for sh in (5, 10, 20, 50, 100):
-        ok_e, ok_l, conf = 0, 0, {lab: {} for lab in LABELS}; T = 4000
+        ok_e, ok_l, conf, sub_ok, sub_n, zs = 0, 0, {lab: {} for lab in LABELS}, 0, 0, {lab: [] for lab in LABELS}; T = 4000
         for _ in range(T):
             labs = rng.choice(LABELS, 12); allok = True
             for lab in labs:
                 vx = sum(rng.multinomial(sh, dist[lab][(r, "x")]) for r in range(NTW)); vm = sum(rng.multinomial(sh, dist[lab][(r, "m")]) for r in range(NTW))
-                pr = rule(features(vx.astype(float), vm.astype(float))); ok = pr == CLASS_OF[lab]; ok_e += ok; allok &= ok
-                conf[lab][pr] = conf[lab].get(pr, 0) + 1
+                f = features(vx.astype(float), vm.astype(float)); pr = rule(f); ok = pr == CLASS_OF[lab]; ok_e += ok; allok &= ok
+                conf[lab][pr] = conf[lab].get(pr, 0) + 1; zs[lab].append(f["A"] / f["A_err"])
+                if lab in SUB_OF and pr == "no statistics signal": sub_n += 1; sub_ok += subrule(f) == SUB_OF[lab]
             ok_l += allok
-        acc[sh] = dict(entry_accuracy=ok_e / (12 * T), all12_correct=ok_l / T, confusion=conf)
-        print(f"noise model, {sh:3d} shots x {NTW} copies per circuit: entry accuracy {ok_e / (12 * T):.5f}, P(all 12 correct) {ok_l / T:.4f}", flush=True)
+        zq = {lab: [float(np.percentile(v, q)) for q in (1, 50, 99)] for lab, v in zs.items()}
+        acc[sh] = dict(entry_accuracy=ok_e / (12 * T), all12_correct=ok_l / T, secondary_accuracy=sub_ok / max(sub_n, 1), confusion=conf, z_A_percentiles_1_50_99=zq)
+        print(f"noise model, {sh:3d} shots x {NTW} copies per circuit: entry accuracy {ok_e / (12 * T):.5f}, P(all 12 correct) {ok_l / T:.4f},"
+              f" secondary boson/fermion accuracy {sub_ok / max(sub_n, 1):.4f}; median z_A anyon+ {zq['anyon+0.5'][1]:.1f}, null classes 1-99% "
+              f"[{min(zq[l][0] for l in SUB_OF):.1f}, {max(zq[l][2] for l in SUB_OF):.1f}]", flush=True)
     out["noise_model_accuracy"] = acc
     # real hardware shots (untwirled, so they still carry the coherent offset): Dec 18 jobs, resampled
     try:
@@ -150,14 +161,16 @@ def sim():
             if m["system"].startswith("4-site") and m["alpha"] in (0.5, -0.5):
                 v = counts_vec(res[k].data.c.get_counts()); real[("anyon+0.5", "x" if m["alpha"] > 0 else "m")] = v; real[("anyon-0.5", "m" if m["alpha"] > 0 else "x")] = v
         for sh in (50, 100, 1000):
-            ok_e, T = 0, 4000; per = {}
+            ok_e, T = 0, 4000; per = {}; sub = {}
             for lab in LABELS:
-                px, pm = real[(lab, "x")] / real[(lab, "x")].sum(), real[(lab, "m")] / real[(lab, "m")].sum(); k = 0
+                px, pm = real[(lab, "x")] / real[(lab, "x")].sum(), real[(lab, "m")] / real[(lab, "m")].sum(); k = 0; ks = 0
                 for _ in range(T // 5):
-                    vx = rng.multinomial(sh * NTW, px).astype(float); vm = rng.multinomial(sh * NTW, pm).astype(float); k += rule(features(vx, vm)) == CLASS_OF[lab]
+                    vx = rng.multinomial(sh * NTW, px).astype(float); vm = rng.multinomial(sh * NTW, pm).astype(float); f = features(vx, vm)
+                    k += rule(f) == CLASS_OF[lab]; ks += (lab in SUB_OF) and subrule(f) == SUB_OF[lab]
                 per[lab] = k / (T // 5); ok_e += k
-            out["hardware_resample"][sh] = dict(entry_accuracy=ok_e / T, per_class=per)
-            print(f"real untwirled hardware shots resampled, {sh * NTW} shots per circuit: entry accuracy {ok_e / T:.5f} {per}", flush=True)
+                if lab in SUB_OF: sub[lab] = ks / (T // 5)
+            out["hardware_resample"][sh] = dict(entry_accuracy=ok_e / T, per_class=per, secondary_per_class=sub)
+            print(f"real untwirled hardware shots resampled, {sh * NTW} shots per circuit: entry accuracy {ok_e / T:.5f} {per}; secondary {sub}", flush=True)
         out["hardware_features_full_shots"] = {lab: features(real[(lab, "x")], real[(lab, "m")]) for lab in LABELS}
     except Exception as e: out["hardware_resample"] = f"skipped: {type(e).__name__}: {e}"; print(out["hardware_resample"])
     out["qpu_estimate"] = ("PREREG3 jobs: 240 PUBs x 300 shots of the same twirled+DD circuits used 22 QPU s each (2 jobs). This job: 240 PUBs x 100 "
@@ -203,12 +216,13 @@ def classify():
         key = (m["entry"], m["circ"]); V[key] = V.get(key, np.zeros(8)) + counts_vec(res[n].data.c.get_counts())
     rows = []
     for e in range(12):
-        f = features(V[(e, "x")], V[(e, "m")]); f["prediction"] = rule(f)
-        f["margin_sigma"] = dict(A=(abs(f["A"]) - A_CUT) / f["A_err"], G=(f["G"] - G_CUT) / f["G_err"]); rows.append(f)
-        print(f"entry {e + 1:2d}: A = {f['A']:+.3f} +- {f['A_err']:.3f}, G = {f['G']:+.3f} +- {f['G_err']:.3f} -> {f['prediction']}")
+        f = features(V[(e, "x")], V[(e, "m")]); f["prediction"] = rule(f); f["z_A"] = f["A"] / f["A_err"]; f["z_G"] = (f["G"] - G_MID) / f["G_err"]
+        f["secondary"] = subrule(f) if f["prediction"] == "no statistics signal" else None; rows.append(f)
+        print(f"entry {e + 1:2d}: A = {f['A']:+.3f} +- {f['A_err']:.3f} (z = {f['z_A']:+.1f}), G = {f['G']:+.3f} +- {f['G_err']:.3f} -> {f['prediction']}"
+              + (f" / {f['secondary']}" if f["secondary"] else ""))
     try: used = job.usage()
     except Exception: used = None
-    json.dump(dict(job_id=J["job_id"], hidden_sha256=J["hidden_sha256"], rule=dict(A_cut=A_CUT, G_cut=G_CUT), entries=rows, quantum_seconds=used,
+    json.dump(dict(job_id=J["job_id"], hidden_sha256=J["hidden_sha256"], rule=dict(Z_A=Z_A, G_mid=G_MID, Z_G=Z_G), entries=rows, quantum_seconds=used,
                    counts={f"{k[0]}{k[1]}": v.tolist() for k, v in V.items()}, written=time.strftime("%Y-%m-%d %H:%M:%S")), open(PRED, "w"), indent=1)
     print("QPU seconds:", used, "-> commit blind_predictions.json BEFORE running unblind"); ibm_run.check(svc)
 
@@ -218,13 +232,18 @@ def unblind():
         sys.exit("STOP: commit blind_predictions.json first")
     labels = check(quiet=True); P = json.load(open(PRED)); rows = []
     for e, (lab, f) in enumerate(zip(labels, P["entries"])):
-        rows.append(dict(entry=e + 1, truth=lab, true_class=CLASS_OF[lab], prediction=f["prediction"], correct=f["prediction"] == CLASS_OF[lab]))
+        rows.append(dict(entry=e + 1, truth=lab, true_class=CLASS_OF[lab], prediction=f["prediction"], correct=f["prediction"] == CLASS_OF[lab],
+                         secondary=f.get("secondary"), secondary_truth=SUB_OF.get(lab),
+                         secondary_correct=(f.get("secondary") == SUB_OF[lab]) if lab in SUB_OF and f.get("secondary") else None))
     k = sum(r["correct"] for r in rows); verdict = "PASS" if k == 12 else "FAIL"
     mag_anyon = [r["entry"] for r in rows if r["truth"] == "magnet" and r["prediction"].startswith("anyon")]
-    out = dict(correct=k, of=12, verdict=verdict, magnets_called_anyon=mag_anyon, rows=rows)
+    sec = [r for r in rows if r["secondary_correct"] is not None]
+    out = dict(correct=k, of=12, verdict=verdict, magnets_called_anyon=mag_anyon, rows=rows,
+               secondary_not_graded=dict(correct=sum(r["secondary_correct"] for r in sec), of=len(sec)))
     json.dump(out, open(os.path.join(HERE, "blind_result.json"), "w"), indent=1)
     for r in rows: print(f"entry {r['entry']:2d}: truth {r['truth']:10s} predicted {r['prediction']:16s} {'ok' if r['correct'] else 'WRONG'}")
-    print(f"{k}/12 correct -> {verdict}; magnets classified as anyons: {mag_anyon or 'none'}")
+    print(f"{k}/12 correct -> {verdict}; magnets classified as anyons: {mag_anyon or 'none'}; secondary (not graded) "
+          f"{out['secondary_not_graded']['correct']}/{out['secondary_not_graded']['of']}")
 
 if __name__ == "__main__":
     {"sim": sim, "plan": plan, "check": check, "submit": submit, "classify": classify, "unblind": unblind}[sys.argv[1]]()

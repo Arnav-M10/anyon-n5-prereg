@@ -98,3 +98,62 @@ class. It does not probe fine noise effects.
 
 - `blind_test.py` SHA-256: `b5ee75092c29c5e358616166ab3c7e63875d2b784137400c9d3e5250c62f969c`.
 - No hardware job is submitted until Arnav approves it, after seeing the remaining free minutes and this estimate.
+
+## Amendment 1 (Dec 21, before the hidden settings file exists and before any hardware job)
+
+Arnav's correction, made after the commit above. The hidden file did not exist yet and no data had been taken, so this amendment
+is allowed. It **replaces** the "Features and decision rule" and "Scoring" sections above. Circuits, shots, blinding and
+features A and G are unchanged.
+
+**Why.** Bosons, fermions and bosons with a Peierls flux all give A = 0 exactly; the flux on a tree is a pure gauge choice. A alone
+therefore cannot separate those three, and calling a boson a flux (or the reverse) is never an error, because they are the same
+physics.
+
+**Primary rule (graded).** z_A = A / sigma_A, where sigma_A is the measured standard error of A for that entry:
+
+- z_A >= +5 -> `anyon +` (alpha = +0.5)
+- z_A <= -5 -> `anyon -` (alpha = -0.5)
+- otherwise -> `no statistics signal`
+
+The threshold of 5 sigma was chosen from what was already known before this test:
+- In PREREG3, the twirled + DD hardware nulls all stayed below 2 sigma, while the untwirled offsets reached 10.6 sigma.
+- In simulation the anyon entries sit near z_A = ±40.
+
+So 5 sigma leaves room on both sides.
+
+**Secondary split (reported, not graded).** For entries called `no statistics signal`, z_G = (G - 0.40) / sigma_G:
+
+- z_G >= +3 -> `boson or flux`
+- z_G <= -3 -> `fermion`
+- otherwise `undetermined`
+
+Raw Dn(t*) cannot make this split, because it is exactly 0 for bosons, fermions and flux alike (exact values: all three 0.0000).
+The occupation feature G can: exact G = 0.828 for boson and flux, -0.031 for fermion.
+
+**Scoring.**
+- True classes: `anyon+0.5` -> `anyon +`; `anyon-0.5` -> `anyon -`; `boson`, `fermion` and `magnet` -> `no statistics signal`.
+- **PASS** if all 12 entries get the correct primary class. FAIL otherwise. The number correct is reported either way.
+- Also reported, not graded: the secondary split (its truth: boson and magnet -> `boson or flux`, fermion -> `fermion`); any
+  magnet or other null entry called an anyon; z_A, z_G and the QPU seconds.
+
+**Simulation of the amended rule (`blind_sim.json`, rerun).** At 100 shots x 10 copies per circuit, with the ibm_kingston noise
+model and twirling + DD:
+
+| | value |
+|---|---|
+| primary accuracy | 100% |
+| P(all 12 correct) | 100% (4,000 random lists) |
+| secondary accuracy | 100% |
+| z_A, anyon entries | ±40.7 median (1st–99th percentile: 36.7 to 45.3) |
+| z_A, null entries | between -2.5 and +2.4 (1st–99th percentile) |
+
+At 5 shots per copy, P(all 12 correct) is still 99.1%.
+
+**Resampled real untwirled hardware shots (Dec 18):** 100% at 500 and 1,000 shots per circuit. At 10,000 shots per circuit, the
+untwirled coherent offset (A of about 0.016) reaches 5 sigma, and 1.4% of resampled magnet entries were called anyons. This is
+why the design keeps twirling + DD and 1,000 shots per circuit. In PREREG3, twirling + DD removed that offset on this hardware.
+
+**QPU estimate:** unchanged, 8 to 22 s of the 470 s left.
+
+**Fixed code after this amendment:** `blind_test.py` SHA-256 `5791d272da929da5cb99420ca520c798c5be168b224c2921eed042eccc1b9886`.
+This supersedes the hash above.
