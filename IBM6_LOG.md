@@ -45,3 +45,4 @@ hint: Disable this message with "git config set advice.addIgnoredFile false"
 - 2026-12-24 01:05:21: job dcmc7su3bgfs73dt7pig recorded (shuffle seed 3920266270)
 - 2026-12-24 01:05:21: job status DONE
 - 2026-12-24 01:05:32: fetched and classified; QPU seconds 9
+- 2026-12-24 01:05:32: committed counts and predictions: 1f6d9d9 2026-12-24 01:05:32 -0600 -> Arnav pushes; no unblinding before that

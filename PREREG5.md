@@ -3,8 +3,9 @@
 Committed **before** the shape is known. The shape comes from a drand round that is not yet set (see "Round"). Nothing has been
 trained, solved or evaluated on any of the 11 candidate shapes.
 
-**Round: OPEN.** When Arnav is ready, an amendment replaces this line with the round number, which is also written to
-`blind5_round.txt`. The round must be published at least 1 hour after that commit, and Arnav pushes before it is published.
+**Round: 6756446** (drand mainnet), published 2026-12-24 15:00:00 UTC = 09:00:00 CST. Set in an amendment on 2026-12-24, about 8 hours
+before publication, after Arnav approved this file as written. Only this paragraph changed; it replaces "Round: OPEN" and is why the
+text above says the round is not yet set. The same number is in `blind5_round.txt`. Arnav pushes before the round is published.
 
 ## Question
 Does a recipe that worked at N=4 on two known Y shapes predict the ground-state energy of 4 hard-core anyons on a **new** Y shape to
