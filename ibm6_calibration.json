@@ -1,0 +1,63 @@
+{
+ "selected_at": "2026-12-23 20:39:33 Central Standard Time",
+ "rule": "IBM6_LOG.md",
+ "free_seconds": 461,
+ "all_backends": [
+  {
+   "name": "ibm_fez",
+   "num_qubits": 156,
+   "operational": true,
+   "status_msg": "active",
+   "pending_jobs": 0,
+   "processor": {
+    "family": "Heron",
+    "revision": "2"
+   },
+   "native_2q": [
+    "cz"
+   ],
+   "n_2q_entries": 352,
+   "median_2q_error": 0.0025106802260027317,
+   "quartiles_2q_error": [
+    0.002044801181671295,
+    0.0025106802260027317,
+    0.003609263793314575
+   ],
+   "median_readout_error": 0.01153564453125,
+   "median_T1_us": 139.77933569815858,
+   "median_T2_us": 106.26167059151567,
+   "last_calibration": "2026-12-23 19:29:54-06:00"
+  },
+  {
+   "name": "ibm_kingston",
+   "num_qubits": 156,
+   "operational": true,
+   "status_msg": "active",
+   "pending_jobs": 4,
+   "processor": {
+    "family": "Heron",
+    "revision": "2"
+   },
+   "native_2q": [
+    "cz"
+   ],
+   "n_2q_entries": 352,
+   "median_2q_error": 0.0020285536820307537,
+   "quartiles_2q_error": [
+    0.0014541985406216137,
+    0.0020285536820307537,
+    0.0042373997364604996
+   ],
+   "median_readout_error": 0.01025390625,
+   "median_T1_us": 254.71041715713534,
+   "median_T2_us": 130.55525389256601,
+   "last_calibration": "2026-12-23 14:29:39-06:00"
+  }
+ ],
+ "ranked": [
+  "ibm_fez"
+ ],
+ "selected": [
+  "ibm_fez"
+ ]
+}
