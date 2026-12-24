@@ -1,0 +1,30 @@
+{
+ "tag": "ts_fd_N3",
+ "kind": "fd1",
+ "geo": {
+  "name": "TEST",
+  "L": [
+   1.0,
+   0.9,
+   0.7,
+   0.6
+  ],
+  "PHI": [
+   0.0,
+   1.5707963267948966,
+   3.141592653589793,
+   4.71238898038469
+  ]
+ },
+ "N": 3,
+ "steps": 3431,
+ "M": 4096,
+ "K": 4,
+ "lr": 0.002,
+ "eta_min": 4e-05,
+ "torch_seed": 3,
+ "rng_seed": 1003,
+ "trained_hours": 0.57,
+ "nonfinite_redraws": 0,
+ "star_pinn_sha256": "e5834e76c75ae3ef408a0dc400e8b4c69f3b310f247a3a75c6cb957b0cdbcaf2"
+}

@@ -1,0 +1,16 @@
+{
+ "hy_old_N4": {
+  "dirichlet": 0.0,
+  "continuity": 0.0,
+  "relabel": 1.3744779238278552e-14,
+  "hard_core": 7.824567425718204e-14,
+  "PASS": true
+ },
+ "hy_fd_N4": {
+  "dirichlet": 0.0,
+  "continuity": 2.3307484170437818e-15,
+  "relabel": 2.3547737259304787e-13,
+  "hard_core": 1.3028951016939249e-13,
+  "PASS": true
+ }
+}

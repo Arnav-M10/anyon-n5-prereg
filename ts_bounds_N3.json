@@ -1,0 +1,16 @@
+{
+ "ts_old_N3": {
+  "dirichlet": 0.0,
+  "continuity": 0.0,
+  "relabel": 3.524666449003527e-14,
+  "hard_core": 5.3601426403843774e-14,
+  "PASS": true
+ },
+ "ts_fd_N3": {
+  "dirichlet": 0.0,
+  "continuity": 1.9531328024851464e-14,
+  "relabel": 1.9066310484613615e-14,
+  "hard_core": 3.744740717984347e-14,
+  "PASS": true
+ }
+}
