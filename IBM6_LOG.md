@@ -21,3 +21,27 @@
 | ibm_fez | 156 | operational, active, 0 pending jobs | cz | 0.00251 | 0.0115 | 140 us | 106 us | 2026-12-23 19:29:54 CST |
 
 - So PREREG6 has one machine. (ibm_kingston, for comparison only: median 2q error 0.00203.)
+
+## PREREG6 commit
+- d3a3972, 2026-12-23 20:47:40 CST (02:47:40 UTC). Not pushed; Arnav pushes.
+- **Round:** 6755486, published 2026-12-24 07:00:00 UTC, which is 4 h 12 min after the commit.
+- **Also in the commit:**
+  - the circuit dependencies ibm_more.py, ibm_run.py, ibm_prep.py, quench_y.py and tree_anyon_pc_size.py (not tracked before;
+    no keys in them);
+  - the selection script and record, and the ibm_fez simulation;
+  - .gitignore, now with hidden6_*.txt.
+- **Next:** after Arnav pushes and the round is published, run derive (prints only the hash). Then show the free seconds and the
+  estimate and wait for Arnav's OK before submit.
+- 2026-12-24 01:02:20: round 6755486 published; deriving hidden6_ibm_fez.txt
+- 2026-12-24 01:02:21: HIDDEN6 SHA-256 bde7f294b1b746e34997637053c400d33c537320611231a8a9b21b13ca699e80 (labels not shown)
+- 2026-12-24 01:02:21: git failed: The following paths are ignored by one of your .gitignore files:
+HIDDEN6_SHA256_ibm_fez.txt
+hint: Use -f if you really want to add them.
+hint: Disable this message with "git config set advice.addIgnoredFile false"
+- 2026-12-24 01:0x: no job was submitted. Cause: .gitignore's hidden6_*.txt also matches HIDDEN6_SHA256_ibm_fez.txt on Windows (case-insensitive). Fix: force-add that one file (hash only); .gitignore unchanged; labels file still ignored. Wrapper restarted; all guards run again.
+- 2026-12-24 01:03:51: round 6755486 published; deriving hidden6_ibm_fez.txt
+- 2026-12-24 01:03:51: HIDDEN6 SHA-256 bde7f294b1b746e34997637053c400d33c537320611231a8a9b21b13ca699e80 (labels not shown)
+- 2026-12-24 01:04:02: plan open, 461 free seconds; estimate 9-22 QPU s (cap 60 s); submitting
+- 2026-12-24 01:05:21: job dcmc7su3bgfs73dt7pig recorded (shuffle seed 3920266270)
+- 2026-12-24 01:05:21: job status DONE
+- 2026-12-24 01:05:32: fetched and classified; QPU seconds 9
