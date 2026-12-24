@@ -46,3 +46,12 @@ hint: Disable this message with "git config set advice.addIgnoredFile false"
 - 2026-12-24 01:05:21: job status DONE
 - 2026-12-24 01:05:32: fetched and classified; QPU seconds 9
 - 2026-12-24 01:05:32: committed counts and predictions: 1f6d9d9 2026-12-24 01:05:32 -0600 -> Arnav pushes; no unblinding before that
+
+## Unblinding (2026-12-24)
+- GitHub recorded the push of the predictions (1f6d9d9, within 64cf0b0) at 2026-12-24 07:07:19 UTC. Unblinded after that.
+- **ibm_fez: 12/12 correct, PASS** (blind6_result_ibm_fez.json). Machine-level summary: one machine selected, one reported.
+- Labels drawn: 4 boson, 3 anyon-0.5, 2 magnet, 2 fermion, 1 anyon+0.5. No magnet was called an anyon.
+- Secondary, not graded: 8/8 (fermion against boson-or-flux).
+- One completed job, 9 QPU s, no resubmission. The first wrapper attempt (01:02) stopped before contacting IBM; see above.
+- The hash of the label file was committed locally before submission (ac209a8, 01:03:51 CST) but reached GitHub only with the
+  predictions. The labels can be recomputed from the public round.
