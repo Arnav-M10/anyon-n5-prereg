@@ -1,0 +1,16 @@
+{
+ "n5h_old_b": {
+  "dirichlet": 0.0,
+  "continuity": 0.0,
+  "relabel": 3.203787390331323e-14,
+  "hard_core": 6.841035632322368e-14,
+  "PASS": true
+ },
+ "n5h_fd2_b": {
+  "dirichlet": 0.0,
+  "continuity": 4.822214544039661e-15,
+  "relabel": 3.2867753374619287e-12,
+  "hard_core": 2.014960463582296e-12,
+  "PASS": true
+ }
+}

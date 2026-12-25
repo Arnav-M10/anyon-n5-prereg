@@ -1,0 +1,31 @@
+{
+ "tag": "n5h_old_a",
+ "kind": "old",
+ "geo": {
+  "name": "HARD",
+  "L": [
+   1.0,
+   0.75,
+   0.55
+  ],
+  "PHI": [
+   0.0,
+   2.0943951023931953,
+   4.1887902047863905
+  ]
+ },
+ "N": 5,
+ "stage": "old_a",
+ "steps": 8000,
+ "M": 2048,
+ "lr": 0.002,
+ "eta_min": 4e-05,
+ "torch_seed": 5,
+ "rng_seed": 1005,
+ "shift": 0,
+ "source": null,
+ "hours": 1.26,
+ "nonfinite": 0,
+ "resumes": 0,
+ "code_sha256": "f8111b19be7e76cca5a1b8ab268a7485131e9d38b945f54fa4902555bac2f3d9"
+}

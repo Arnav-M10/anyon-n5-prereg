@@ -1,0 +1,12 @@
+{
+ "tag": "n5cont_fd2",
+ "kind": "fd2",
+ "source": "fd2_N5_s0_net.pt",
+ "M": 8192,
+ "steps": 8000,
+ "lr": 0.0005,
+ "eta_min": 2e-05,
+ "seed": 5052,
+ "hours": 4.89,
+ "nonfinite": 0
+}

@@ -1,0 +1,12 @@
+{
+ "tag": "n5cont_old",
+ "kind": "old",
+ "source": "gpu_net_N5.pt",
+ "M": 8192,
+ "steps": 8000,
+ "lr": 0.0005,
+ "eta_min": 2e-05,
+ "seed": 5051,
+ "hours": 2.26,
+ "nonfinite": 0
+}
