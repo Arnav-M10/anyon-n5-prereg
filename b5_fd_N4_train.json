@@ -1,0 +1,28 @@
+{
+ "tag": "b5_fd_N4",
+ "kind": "fd1",
+ "geo": {
+  "name": "BLIND",
+  "L": [
+   0.9,
+   0.75,
+   0.65
+  ],
+  "PHI": [
+   0.0,
+   2.0943951023931953,
+   4.1887902047863905
+  ]
+ },
+ "N": 4,
+ "steps": 8000,
+ "M": 4096,
+ "K": 4,
+ "lr": 0.002,
+ "eta_min": 4e-05,
+ "torch_seed": 4,
+ "rng_seed": 1004,
+ "trained_hours": 1.2,
+ "nonfinite_redraws": 0,
+ "star_pinn_sha256": "9cc9958c7c6a1de0f2316987d8ee23a8941ad3ac39c126f73d6d91c8ec22fc9d"
+}

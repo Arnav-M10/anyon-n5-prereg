@@ -1,0 +1,16 @@
+{
+ "b5_old_N4": {
+  "dirichlet": 0.0,
+  "continuity": 0.0,
+  "relabel": 6.361768564622134e-15,
+  "hard_core": 7.840683808006667e-14,
+  "PASS": true
+ },
+ "b5_fd_N4": {
+  "dirichlet": 0.0,
+  "continuity": 3.8361220148941617e-14,
+  "relabel": 8.669767460202667e-14,
+  "hard_core": 6.883968117269121e-14,
+  "PASS": true
+ }
+}
