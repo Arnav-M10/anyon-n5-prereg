@@ -3,8 +3,10 @@
 Committed **before** the shape is known. The shape comes from a drand round that is not yet set. Nothing has been trained, solved or
 evaluated on any of the 10 shapes in the pool.
 
-**Round: OPEN.** Arnav sets it later. An amendment then replaces this paragraph with the round number and adds it to `blind8_round.txt`, at
-least 1 hour before the round is published, and Arnav pushes before publication. Nothing is trained before that.
+**Round: 6760646** (drand mainnet), published 2026-12-26 02:00:00 UTC = 2026-12-25 20:00:00 CST. Set in an amendment on 2026-12-25, about 2 hours
+before publication, after Arnav approved this file as written, including the training. Only this paragraph changed; it replaces "Round: OPEN"
+and is why the text above says the round is not yet set. The same number is in `blind8_round.txt`. Arnav pushes before the round is published.
+The family network (see "Disclosures") has not been evaluated on any of the 10 shapes and will not be.
 
 ## Question
 Do the two N=5 networks, trained twice as long as in the failed tests, predict the ground-state energy of 5 hard-core anyons on a **new** Y
