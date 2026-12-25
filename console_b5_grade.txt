@@ -1,0 +1,63 @@
+STOP: round 6756446 not available from two relays (published 2026-12-24 15:00:00 UTC)
+--- attempt 2026-12-25 00:10:56
+STOP: round 6756446 not available from two relays (published 2026-12-24 15:00:00 UTC)
+--- attempt 2026-12-25 00:15:59
+STOP: round 6756446 not available from two relays (published 2026-12-24 15:00:00 UTC)
+--- attempt 2026-12-25 00:21:03
+STOP: round 6756446 not available from two relays (published 2026-12-24 15:00:00 UTC)
+--- attempt 2026-12-25 00:26:07
+STOP: round 6756446 not available from two relays (published 2026-12-24 15:00:00 UTC)
+--- attempt 2026-12-25 00:31:11
+STOP: round 6756446 not available from two relays (published 2026-12-24 15:00:00 UTC)
+--- attempt 2026-12-25 00:36:14
+STOP: round 6756446 not available from two relays (published 2026-12-24 15:00:00 UTC)
+--- attempt 2026-12-25 00:41:18
+STOP: round 6756446 not available from two relays (published 2026-12-24 15:00:00 UTC)
+--- attempt 2026-12-25 00:46:22
+STOP: round 6756446 not available from two relays (published 2026-12-24 15:00:00 UTC)
+--- attempt 2026-12-25 00:51:26
+STOP: round 6756446 not available from two relays (published 2026-12-24 15:00:00 UTC)
+--- attempt 2026-12-25 00:54:51
+guard passed with relays ['https://api.drand.sh', 'https://drand.cloudflare.com', 'https://api2.drand.sh', 'https://api3.drand.sh']
+BLIND_N4_k1.0: m=[18, 15, 13] V=44 dim=135,751 free 8838 MB
+   BLIND_N4_k1.0 alpha=0.0: E=74.859789 (2s)
+   BLIND_N4_k1.0 alpha=0.25: E=74.982946 (2s)
+   BLIND_N4_k1.0 alpha=0.5: E=75.283945 (2s)
+   BLIND_N4_k1.0 alpha=0.75: E=75.590488 (2s)
+   BLIND_N4_k1.0 alpha=1.0: E=75.719199 (2s)  free-fermion sum 75.719199
+BLIND_N4_k1.25: m=[22, 19, 16] V=55 dim=341,055 free 8714 MB
+   BLIND_N4_k1.25 alpha=0.0: E=74.977506 (9s)
+   BLIND_N4_k1.25 alpha=0.25: E=75.105054 (9s)
+   BLIND_N4_k1.25 alpha=0.5: E=75.416414 (9s)
+   BLIND_N4_k1.25 alpha=0.75: E=75.732978 (9s)
+   BLIND_N4_k1.25 alpha=1.0: E=75.865737 (9s)  free-fermion sum 75.865737
+BLIND_N4_k1.5: m=[27, 22, 20] V=67 dim=766,480 free 7838 MB
+   BLIND_N4_k1.5 alpha=0.0: E=75.047657 (29s)
+   BLIND_N4_k1.5 alpha=0.25: E=75.178182 (29s)
+   BLIND_N4_k1.5 alpha=0.5: E=75.496504 (29s)
+   BLIND_N4_k1.5 alpha=0.75: E=75.819703 (26s)
+   BLIND_N4_k1.5 alpha=1.0: E=75.955115 (27s)  free-fermion sum 75.955115
+BLIND_N4_k1.75: m=[32, 26, 23] V=79 dim=1,502,501 free 8415 MB
+   BLIND_N4_k1.75 alpha=0.0: E=75.086154 (61s)
+   BLIND_N4_k1.75 alpha=0.25: E=75.218588 (66s)
+   BLIND_N4_k1.75 alpha=0.5: E=75.541322 (59s)
+   BLIND_N4_k1.75 alpha=0.75: E=75.868655 (60s)
+   BLIND_N4_k1.75 alpha=1.0: E=76.005695 (61s)  free-fermion sum 76.005695
+BLIND_N4_k2.0: m=[36, 30, 26] V=90 dim=2,555,190 free 8983 MB
+   BLIND_N4_k2.0 alpha=0.0: E=75.108852 (129s)
+   BLIND_N4_k2.0 alpha=0.25: E=75.242544 (136s)
+   BLIND_N4_k2.0 alpha=0.5: E=75.568166 (124s)
+   BLIND_N4_k2.0 alpha=0.75: E=75.898171 (123s)
+   BLIND_N4_k2.0 alpha=1.0: E=76.036256 (123s)  free-fermion sum 76.036256
+BLIND N=4 alpha=0.0: 75.18558 +- 0.01517  (grids [1.0, 1.25, 1.5, 1.75, 2.0])
+BLIND N=4 alpha=0.25: 75.32463 +- 0.01607  (grids [1.0, 1.25, 1.5, 1.75, 2.0])
+BLIND N=4 alpha=0.5: 75.66239 +- 0.01812  (grids [1.0, 1.25, 1.5, 1.75, 2.0])
+BLIND N=4 alpha=0.75: 76.00339 +- 0.01998  (grids [1.0, 1.25, 1.5, 1.75, 2.0])
+BLIND N=4 alpha=1.0: 76.14570 +- 0.02070  (grids [1.0, 1.25, 1.5, 1.75, 2.0])
+alpha 0.0: ref 75.18558 (sys 0.020%)  b5_old_N4 +0.071%  b5_fd_N4 +0.084%  ensemble +0.071% (b5_old_N4, sigma 0.034%)  HF-FD 0.045  ok
+alpha 0.25: ref 75.32463 (sys 0.021%)  b5_old_N4 +0.046%  b5_fd_N4 +0.048%  ensemble +0.046% (b5_old_N4, sigma 0.035%)  HF-FD 0.021  ok
+alpha 0.5: ref 75.66239 (sys 0.024%)  b5_old_N4 +0.055%  b5_fd_N4 +0.034%  ensemble +0.034% (b5_fd_N4, sigma 0.036%)  HF-FD 0.027  ok
+alpha 0.75: ref 76.00339 (sys 0.026%)  b5_old_N4 +0.088%  b5_fd_N4 +0.023%  ensemble +0.023% (b5_fd_N4, sigma 0.037%)  HF-FD 0.057  ok
+alpha 1.0: ref 76.14222 (sys 0.000%)  b5_old_N4 +0.197%  b5_fd_N4 +0.019%  ensemble +0.019% (b5_fd_N4, sigma 0.037%)  HF-FD 0.050  ok
+lattice at alpha = 1 vs exact: +0.0046%
+max |error| 0.071%  threshold 0.3%  -> PASS

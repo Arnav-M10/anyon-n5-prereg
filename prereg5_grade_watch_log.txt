@@ -1,0 +1,25 @@
+[2026-12-25 00:09:23] grading started (pid 78596), free RAM 10297 MB, N=5 lattice pids [11888, 16440, 17080, 19324, 49288, 71068]
+[2026-12-25 00:09:26] grade exit 1 after 0.1 min, lowest free RAM 9984 MB, N=5 lattice was never paused
+[2026-12-25 00:09:26] WATCH DONE(first attempt: beacon check, nothing computed)
+[2026-12-25 00:10:56] grading started (pid 3952), free RAM 9713 MB, N=5 lattice pids [11888, 16440, 17080, 19324, 49288, 71068]
+[2026-12-25 00:10:59] grade exit 1 after 0.1 min, lowest free RAM 8954 MB, N=5 lattice was never paused
+[2026-12-25 00:15:59] grading started (pid 22136), free RAM 10169 MB, N=5 lattice pids [11888, 16440, 17080, 19324, 49288, 71068]
+[2026-12-25 00:16:03] grade exit 1 after 0.1 min, lowest free RAM 8992 MB, N=5 lattice was never paused
+[2026-12-25 00:21:03] grading started (pid 35284), free RAM 10554 MB, N=5 lattice pids [11888, 16440, 17080, 19324, 49288, 71068]
+[2026-12-25 00:21:07] grade exit 1 after 0.1 min, lowest free RAM 10340 MB, N=5 lattice was never paused
+[2026-12-25 00:26:07] grading started (pid 3700), free RAM 10488 MB, N=5 lattice pids [11888, 16440, 17080, 19324, 49288, 71068]
+[2026-12-25 00:26:11] grade exit 1 after 0.1 min, lowest free RAM 10373 MB, N=5 lattice was never paused
+[2026-12-25 00:31:11] grading started (pid 9956), free RAM 10269 MB, N=5 lattice pids [11888, 16440, 17080, 19324, 49288, 71068]
+[2026-12-25 00:31:14] grade exit 1 after 0.1 min, lowest free RAM 10080 MB, N=5 lattice was never paused
+[2026-12-25 00:36:14] grading started (pid 58944), free RAM 9147 MB, N=5 lattice pids [11888, 16440, 17080, 19324, 49288, 71068]
+[2026-12-25 00:36:18] grade exit 1 after 0.1 min, lowest free RAM 9147 MB, N=5 lattice was never paused
+[2026-12-25 00:41:18] grading started (pid 59828), free RAM 7647 MB, N=5 lattice pids [11888, 16440, 17080, 19324, 49288, 71068]
+[2026-12-25 00:41:22] grade exit 1 after 0.1 min, lowest free RAM 7622 MB, N=5 lattice was never paused
+[2026-12-25 00:46:22] grading started (pid 62280), free RAM 6981 MB, N=5 lattice pids [11888, 16440, 17080, 19324, 49288, 71068]
+[2026-12-25 00:46:26] grade exit 1 after 0.1 min, lowest free RAM 5786 MB, N=5 lattice was never paused
+[2026-12-25 00:51:26] grading started (pid 4696), free RAM 8093 MB, N=5 lattice pids [11888, 16440, 17080, 19324, 49288, 71068]
+[2026-12-25 00:51:30] grade exit 1 after 0.1 min, lowest free RAM 7689 MB, N=5 lattice was never paused
+[2026-12-25 00:54:51] blind5_grade_fallback.py grade started (pid 82208), free RAM 8766 MB, N=5 lattice pids [11888, 16440, 17080, 19324, 49288, 71068]
+[2026-12-25 00:57:25] free RAM 4931 MB: N=5 lattice paused, pids [11888, 16440, 17080, 19324, 49288, 71068]; free now 6060 MB
+[2026-12-25 01:14:22] grade exit 0 after 19.5 min, lowest free RAM 4931 MB, N=5 lattice resumed
+[2026-12-25 01:14:22] WATCH DONE
